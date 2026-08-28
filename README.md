@@ -66,10 +66,10 @@ That's Frisch–Waugh, not a bug. `z_mv` isn't orthogonal to league, age and pos
 - Top-5 prices peaked at **+67%** over the base era in **2025**, having first hit +69% in 2019 before the pandemic knocked ~20 points off.
 - The rest of Europe basically didn't move — **104** in 2022. Whatever repriced the top never reached the Eredivisie or Liga Portugal.
 - 2017 is a visible **step**, not a trend: 125 → 144 the summer Neymar moved, and it never went back.
-- The **Saudi Pro League is the only league that pays above the Premier League** for an equivalent player (+8.8%, t = 2.2). All 26 others sit below it; Bundesliga by 38%.
+- The **Saudi Pro League is the only league that pays above the Premier League** for an equivalent player (+9.5%, t = 2.3). All 26 others sit below it; Bundesliga by 38%.
 - The all-time list reorders. Bale (2013) and Ronaldo (2009) climb, the 2017–18 cohort (Dembélé, Coutinho) falls back. Isak (2025) and Bellingham (2023) arrive in the top ten.
 - The "selling-league premium" is **composition, not price**. Top-5 clubs buying from other top-5 clubs pay a median €9.0m vs €6.0m — but once quality is controlled that's +5%, and same-league moves are worth nothing. Elite clubs don't sell dearer, they sell better players.
-- Model D matches football consensus without being told how any deal worked out: Dembélé (3.18×) and Coutinho (1.83×) are the worst value among nine-figure moves; Bellingham (0.71×), Wirtz (0.45×) and Mbappé (0.98×) come out fine.
+- Model D matches football consensus without being told how any deal worked out: Dembélé (2.90×) and Coutinho (1.93×) are the worst value among nine-figure moves; Bellingham (0.69×) and Wirtz (0.48×) come out fine, and Mbappé (1.00×) lands almost exactly on the model's price.
 
 
 
