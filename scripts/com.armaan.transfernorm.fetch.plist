@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Downloads fresh Transfermarkt data before the scheduled Claude report.
+  Runs 16:00 local on 5 Feb and 5 Sep, two hours ahead of the 18:00 run.
+
+  Install:
+    cp scripts/com.armaan.transfernorm.fetch.plist ~/Library/LaunchAgents/
+    launchctl load ~/Library/LaunchAgents/com.armaan.transfernorm.fetch.plist
+  Check:  launchctl list | grep transfernorm
+  Logs:   /tmp/transfernorm-fetch.log
+-->
+<plist version="1.0"><dict>
+  <key>Label</key><string>com.armaan.transfernorm.fetch</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/bin/bash</string>
+    <string>/Users/armaanmahajan/Documents/Projects/Research Projects/Transfer Normalization/fb-transfer-normalization/scripts/fetch_raw.sh</string>
+  </array>
+  <key>StartCalendarInterval</key>
+  <array>
+    <dict><key>Month</key><integer>2</integer><key>Day</key><integer>5</integer>
+          <key>Hour</key><integer>16</integer><key>Minute</key><integer>0</integer></dict>
+    <dict><key>Month</key><integer>9</integer><key>Day</key><integer>5</integer>
+          <key>Hour</key><integer>16</integer><key>Minute</key><integer>0</integer></dict>
+  </array>
+  <key>StandardOutPath</key><string>/tmp/transfernorm-fetch.log</string>
+  <key>StandardErrorPath</key><string>/tmp/transfernorm-fetch.log</string>
+</dict></plist>
