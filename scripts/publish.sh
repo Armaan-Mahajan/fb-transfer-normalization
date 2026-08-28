@@ -28,7 +28,7 @@ esac
 
 # The remote is called "main", not "origin".
 REMOTE="$(git remote | head -1)"
-BRANCH="$(git branch --show-current)"
+BRANCH="$(git rev-parse --abbrev-ref HEAD)"
 
 git add -- "${PATHS[@]}"
 

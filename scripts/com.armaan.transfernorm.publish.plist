@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Commits and pushes whatever the scheduled Claude run produced.
+  19:00 local on 5 Feb and 5 Sep — an hour after the run, which starts at 18:00.
+
+  Install:
+    cp scripts/com.armaan.transfernorm.publish.plist ~/Library/LaunchAgents/
+    launchctl load ~/Library/LaunchAgents/com.armaan.transfernorm.publish.plist
+  Logs: /tmp/transfernorm-publish.log
+-->
+<plist version="1.0"><dict>
+  <key>Label</key><string>com.armaan.transfernorm.publish</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/bin/bash</string>
+    <string>/Users/armaanmahajan/Documents/Projects/Research Projects/Transfer Normalization/fb-transfer-normalization/scripts/commit_and_push.sh</string>
+  </array>
+  <key>StartCalendarInterval</key>
+  <array>
+    <dict><key>Month</key><integer>2</integer><key>Day</key><integer>5</integer>
+          <key>Hour</key><integer>19</integer><key>Minute</key><integer>0</integer></dict>
+    <dict><key>Month</key><integer>9</integer><key>Day</key><integer>5</integer>
+          <key>Hour</key><integer>19</integer><key>Minute</key><integer>0</integer></dict>
+  </array>
+  <key>StandardOutPath</key><string>/tmp/transfernorm-publish.log</string>
+  <key>StandardErrorPath</key><string>/tmp/transfernorm-publish.log</string>
+</dict></plist>

@@ -29,3 +29,6 @@ env/
 *.egg-info/
 .idea/
 .vscode/
+
+# written by the scheduled run, consumed by commit_and_push.sh
+.automation-complete
