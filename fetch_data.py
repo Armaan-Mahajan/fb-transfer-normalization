@@ -37,20 +37,35 @@ def remote_size(url):
 
 
 def fetch(slug):
+    """Refresh one league file. Falls back to the cached copy when the network
+    is unavailable — this source stopped updating in 2022, so a cached file is
+    not stale, and an unattended run must not abort just because the sandbox it
+    happens to be in cannot reach raw.githubusercontent.com."""
     url = f"{BASE}/{slug}.csv"
     dest = os.path.join(RAW, f"{slug}.csv")
+    have = os.path.exists(dest)
+
     try:
         rsize = remote_size(url)
     except Exception as e:
-        print(f"  ! {slug}: HEAD failed ({e}); will download anyway")
-        rsize = -1
+        if have:
+            print(f"  = {slug}: offline, using cached copy "
+                  f"({os.path.getsize(dest):,} bytes)")
+            return
+        raise RuntimeError(f"no network and no cached copy: {e}")
 
-    if os.path.exists(dest) and rsize > 0 and os.path.getsize(dest) == rsize:
+    if have and rsize > 0 and os.path.getsize(dest) == rsize:
         print(f"  = {slug}: cached ({rsize:,} bytes)")
         return
 
-    with urllib.request.urlopen(url, timeout=120) as r:
-        body = r.read()
+    try:
+        with urllib.request.urlopen(url, timeout=120) as r:
+            body = r.read()
+    except Exception as e:
+        if have:
+            print(f"  = {slug}: download failed, keeping cached copy ({e})")
+            return
+        raise
     with open(dest, "wb") as f:
         f.write(body)
     print(f"  + {slug}: downloaded ({len(body):,} bytes)")
