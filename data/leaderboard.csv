@@ -1,0 +1,61 @@
+player_name,age,pos_group,buying_club,selling_club,fee_eur_m,league,year,window,source,index,adjusted_eur_m
+Neymar,25.0,FWD,Paris Saint-Germain,Barcelona,222.0,Ligue 1,2017,summer,ewenme,143.98,154.19
+Kylian Mbappé,19.0,FWD,Paris Saint-Germain,Monaco,180.0,Ligue 1,2018,summer,ewenme,142.59,126.24
+Gareth Bale,24.0,FWD,Real Madrid,Spurs,101.0,La Liga,2013,summer,ewenme,99.16,101.86
+Cristiano Ronaldo,24.0,FWD,Real Madrid,Man Utd,94.0,La Liga,2009,summer,ewenme,94.85,99.1
+Ousmane Dembélé,20.0,FWD,FC Barcelona,Bor. Dortmund,140.0,La Liga,2017,summer,ewenme,143.98,97.24
+Philippe Coutinho,25.0,FWD,FC Barcelona,Liverpool,135.0,La Liga,2017,winter,ewenme,143.98,93.76
+Neymar,21.0,FWD,FC Barcelona,Santos FC,88.0,La Liga,2013,summer,ewenme,99.16,88.75
+Alexander Isak,25.94661190965092,FWD,Liverpool,Newcastle,145.0,premier-league,2025,summer,transfermarkt,167.02,86.82
+Jude Bellingham,20.005475701574262,MID,Real Madrid,Dortmund,127.0,laliga,2023,summer,transfermarkt,150.17,84.57
+Paul Pogba,23.0,MID,Manchester United,Juventus,105.0,Premier League,2016,summer,ewenme,125.21,83.86
+Luis Suárez,27.0,FWD,FC Barcelona,Liverpool,81.72,La Liga,2014,summer,ewenme,98.82,82.7
+Cristiano Ronaldo,33.0,FWD,Juventus FC,Real Madrid,117.0,Serie A,2018,summer,ewenme,142.59,82.05
+Jack Grealish,25.0,FWD,Manchester City,Aston Villa,117.5,Premier League,2021,summer,ewenme,145.47,80.77
+Enzo Fernández,22.036960985626283,MID,Chelsea,Benfica,121.0,premier-league,2023,winter,transfermarkt,150.17,80.58
+Enzo Fernández,22.0,MID,Chelsea FC,Benfica,121.0,Premier League,2022,winter,ewenme,155.08,78.02
+Romelu Lukaku,28.0,FWD,Chelsea FC,Inter,113.0,Premier League,2021,summer,ewenme,145.47,77.68
+Declan Rice,24.49828884325804,MID,Arsenal,West Ham,116.6,premier-league,2023,summer,transfermarkt,150.17,77.65
+Moisés Caicedo,21.779603011635867,MID,Chelsea,Brighton,116.0,premier-league,2023,summer,transfermarkt,150.17,77.25
+Ángel Di María,26.0,FWD,Manchester United,Real Madrid,75.0,Premier League,2014,summer,ewenme,98.82,75.9
+James Rodríguez,23.0,MID,Real Madrid,Monaco,75.0,La Liga,2014,summer,ewenme,98.82,75.9
+João Félix,19.0,FWD,Atlético de Madrid,Benfica,127.2,La Liga,2019,summer,ewenme,168.86,75.33
+Florian Wirtz,22.16290212183436,MID,Liverpool,Leverkusen,125.0,premier-league,2025,summer,transfermarkt,167.02,74.84
+Zlatan Ibrahimovic,27.0,FWD,FC Barcelona,Inter,69.5,La Liga,2009,summer,ewenme,94.85,73.27
+Gonzalo Higuaín,28.0,FWD,Juventus FC,SSC Napoli,90.0,Serie A,2016,summer,ewenme,125.21,71.88
+Antoine Griezmann,28.0,FWD,FC Barcelona,Atlético Madrid,120.0,La Liga,2019,summer,ewenme,168.86,71.06
+Kaká,27.0,MID,Real Madrid,AC Milan,67.0,La Liga,2009,summer,ewenme,94.85,70.64
+Eden Hazard,28.0,FWD,Real Madrid,Chelsea,115.0,La Liga,2019,summer,ewenme,168.86,68.1
+Fernando Torres,26.0,FWD,Chelsea FC,Liverpool,58.5,Premier League,2010,winter,ewenme,87.79,66.64
+Kevin De Bruyne,24.0,MID,Manchester City,VfL Wolfsburg,76.0,Premier League,2015,summer,ewenme,114.67,66.28
+Edinson Cavani,26.0,FWD,Paris Saint-Germain,SSC Napoli,64.5,Ligue 1,2013,summer,ewenme,99.16,65.05
+Zinédine Zidane,29.0,MID,Real Madrid,Juventus,77.5,La Liga,2001,summer,ewenme,120.71,64.2
+Harry Kane,30.03969883641341,FWD,Bayern Munich,Tottenham,95.0,bundesliga,2023,summer,transfermarkt,150.17,63.26
+Randal Kolo Muani,24.739219712525667,FWD,PSG,Frankfurt,95.0,ligue-1,2023,summer,transfermarkt,150.17,63.26
+Antony,22.0,FWD,Manchester United,Ajax,95.0,Premier League,2022,summer,ewenme,155.08,61.26
+Josko Gvardiol,21.530458590006845,DEF,Man City,Leipzig,90.0,premier-league,2023,summer,transfermarkt,150.17,59.93
+Romelu Lukaku,24.0,FWD,Manchester United,Everton,84.7,Premier League,2017,summer,ewenme,143.98,58.83
+Virgil van Dijk,26.0,DEF,Liverpool FC,Southampton,84.65,Premier League,2017,winter,ewenme,143.98,58.79
+Jadon Sancho,21.0,FWD,Manchester United,Bor. Dortmund,85.0,Premier League,2021,summer,ewenme,145.47,58.43
+Luís Figo,27.0,FWD,Real Madrid,Barcelona,60.0,La Liga,2000,summer,ewenme,104.21,57.58
+Hugo Ekitiké,23.091033538672143,FWD,Liverpool,Frankfurt,95.0,premier-league,2025,summer,transfermarkt,167.02,56.88
+Kepa Arrizabalaga,23.0,GK,Chelsea FC,Athletic,80.0,Premier League,2018,summer,ewenme,142.59,56.1
+Dušan Vlahović,22.0,FWD,Juventus FC,Fiorentina,81.6,Serie A,2021,winter,ewenme,145.47,56.09
+Raheem Sterling,20.0,FWD,Manchester City,Liverpool,63.7,Premier League,2015,summer,ewenme,114.67,55.55
+Ángel Di María,27.0,FWD,Paris Saint-Germain,Man Utd,63.0,Ligue 1,2015,summer,ewenme,114.67,54.94
+Hernán Crespo,25.0,FWD,SS Lazio,AC Parma,56.81,Serie A,2000,summer,ewenme,104.21,54.51
+Kai Havertz,21.0,MID,Chelsea FC,Bay. Leverkusen,80.0,Premier League,2020,summer,ewenme,147.03,54.41
+Andriy Shevchenko,29.0,FWD,Chelsea FC,AC Milan,43.88,Premier League,2006,summer,ewenme,81.21,54.03
+Rasmus Højlund,20.49828884325804,FWD,Man Utd,Atalanta,79.8,premier-league,2023,summer,transfermarkt,150.17,53.14
+Anthony Martial,19.0,FWD,Manchester United,Monaco,60.0,Premier League,2015,summer,ewenme,114.67,52.32
+Wesley Fofana,21.0,DEF,Chelsea FC,Leicester,80.4,Premier League,2022,summer,ewenme,155.08,51.84
+Arthur,24.0,MID,Juventus FC,Barcelona,76.0,Serie A,2020,summer,ewenme,147.03,51.69
+Aurélien Tchouameni,22.0,MID,Real Madrid,Monaco,80.0,La Liga,2022,summer,ewenme,155.08,51.59
+Harry Maguire,26.0,DEF,Manchester United,Leicester,87.0,Premier League,2019,summer,ewenme,168.86,51.52
+Christian Vieri,25.0,FWD,FC Internazionale,Lazio,46.48,Serie A,1999,summer,ewenme,90.77,51.21
+Victor Osimhen,21.0,FWD,SSC Napoli,LOSC Lille,75.0,Serie A,2020,summer,ewenme,147.03,51.01
+Anthony Gordon,25.347022587268995,FWD,Barcelona,Newcastle,80.0,laliga,2026,summer,transfermarkt,157.0,50.96
+Frenkie de Jong,22.0,MID,FC Barcelona,Ajax,86.0,La Liga,2019,summer,ewenme,168.86,50.93
+Matthijs de Ligt,19.0,DEF,Juventus FC,Ajax,85.5,Serie A,2019,summer,ewenme,168.86,50.63
+Thomas Lemar,22.0,MID,Atlético de Madrid,Monaco,72.0,La Liga,2018,summer,ewenme,142.59,50.49
+David Luiz,27.0,DEF,Paris Saint-Germain,Chelsea,49.5,Ligue 1,2014,summer,ewenme,98.82,50.09

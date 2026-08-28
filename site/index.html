@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Transfer Normalization</title>
+<style>
+  :root{--bg:#0f1115;--panel:#171a21;--line:#262b36;--ink:#e6e9ef;--dim:#8b93a4;
+        --accent:#4ade80;--accent2:#60a5fa;--warn:#f0a35e;--red:#f87171}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif}
+  header{padding:28px 32px 0;max-width:1200px;margin:0 auto}
+  h1{margin:0 0 4px;font-size:26px;letter-spacing:-.02em}
+  .sub{color:var(--dim);font-size:14px;margin-bottom:20px}
+  nav{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:24px;flex-wrap:wrap}
+  nav button{background:none;border:0;color:var(--dim);padding:10px 16px;cursor:pointer;
+    font-size:14px;border-bottom:2px solid transparent;font-family:inherit}
+  nav button.on{color:var(--ink);border-bottom-color:var(--accent)}
+  main{max-width:1200px;margin:0 auto;padding:0 32px 64px}
+  .view{display:none}.view.on{display:block}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;
+    padding:20px 22px;margin-bottom:18px}
+  .card h2{margin:0 0 2px;font-size:15px;letter-spacing:.02em}
+  .card p.note{color:var(--dim);font-size:13px;margin:0 0 16px}
+  .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-bottom:18px}
+  .tile{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+  .tile .k{font-size:27px;font-weight:600;letter-spacing:-.02em}
+  .tile .l{color:var(--dim);font-size:12px;margin-top:3px}
+  .toggle{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
+  .toggle button{background:#1e232d;border:1px solid var(--line);color:var(--dim);
+    padding:6px 12px;border-radius:6px;cursor:pointer;font-size:12.5px;font-family:inherit}
+  .toggle button.on{color:var(--ink);border-color:var(--accent);background:#1a2a20}
+  svg{width:100%;height:auto;display:block;overflow:visible}
+  .grid{stroke:var(--line);stroke-width:1}
+  .axis{fill:var(--dim);font-size:11px}
+  table{width:100%;border-collapse:collapse;font-size:13.5px}
+  th{text-align:left;color:var(--dim);font-weight:500;padding:8px 10px;
+    border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--panel);font-size:12px}
+  td{padding:7px 10px;border-bottom:1px solid #1e222b}
+  td.num{text-align:right;font-variant-numeric:tabular-nums}
+  td.read{color:var(--dim);font-size:12.5px}
+  tr:hover td{background:#1c212b}
+  input[type=search]{width:100%;background:#12151b;border:1px solid var(--line);
+    border-radius:8px;color:var(--ink);padding:10px 14px;font-size:14px;font-family:inherit}
+  .scroll{max-height:520px;overflow:auto;border-radius:8px}
+  .up{color:var(--accent)}.down{color:var(--warn)}.dim2{color:var(--dim)}.bad{color:var(--red)}
+  .legend{display:flex;gap:18px;font-size:12.5px;color:var(--dim);margin-top:10px;flex-wrap:wrap}
+  .sw{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+  .caveat{font-size:12.5px;color:var(--dim);border-left:2px solid var(--line);
+    padding-left:12px;margin-top:14px}
+  .split{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  @media(max-width:860px){.split{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Transfer Normalization</h1>
+  <div class="sub" id="sub">loading…</div>
+  <nav>
+    <button data-v="index" class="on">Price index</button>
+    <button data-v="adj">Era-adjusted</button>
+    <button data-v="val">Valuation</button>
+    <button data-v="model">Model &amp; checks</button>
+    <button data-v="robust">Robustness</button>
+  </nav>
+</header>
+<main>
+
+  <section class="view on" id="v-index">
+    <div class="tiles" id="tiles"></div>
+    <div class="card">
+      <h2>Season price index, 1996&ndash;2026</h2>
+      <p class="note">Hedonic season effects holding age, position, league and window fixed.
+        2010&ndash;2016 average = 100. Two sources, chain-linked at their 2017&ndash;2022 overlap.</p>
+      <div class="toggle">
+        <button data-m="headline" class="on">Index</button>
+        <button data-m="segmented">Elite vs rest</button>
+        <button data-m="crosscheck">Cross-checks</button>
+      </div>
+      <div id="chart"></div>
+      <div class="legend" id="legend"></div>
+      <div class="caveat" id="caveat"></div>
+    </div>
+  </section>
+
+  <section class="view" id="v-adj">
+    <div class="card">
+      <h2>What is this fee worth in 2010&ndash;2016 money?</h2>
+      <p class="note">Every top-5-league transfer since 1996, restated at the base-era price
+        level. Search a player or club.</p>
+      <input type="search" id="q" placeholder="Neymar, Real Madrid, Bellingham…" autocomplete="off">
+    </div>
+    <div class="card" style="padding:0">
+      <div class="scroll">
+        <table id="tbl"><thead><tr>
+          <th>Player</th><th>Year</th><th>To</th><th class="num">Age</th>
+          <th class="num">Fee &euro;m</th><th class="num">Adjusted &euro;m</th>
+          <th class="num">Era premium</th></tr></thead><tbody></tbody></table>
+      </div>
+    </div>
+  </section>
+
+  <section class="view" id="v-val">
+    <div class="tiles" id="vtiles"></div>
+    <div class="card">
+      <h2>Fee against what the model expected</h2>
+      <p class="note">Model D, 2017&ndash;2026. Knows age, position, league, window,
+        international caps and &mdash; crucially &mdash; where the player sat in that season's
+        market-value distribution. Search below, or read the extremes.</p>
+      <input type="search" id="vq" placeholder="Haaland, Chelsea, Bellingham…" autocomplete="off">
+    </div>
+    <div class="card" style="padding:0">
+      <div class="scroll">
+        <table id="vtbl"><thead><tr>
+          <th>Player</th><th>Year</th><th>To</th><th class="num">Fee &euro;m</th>
+          <th class="num">Market val &euro;m</th><th class="num">Model &euro;m</th>
+          <th class="num">Fee / model</th></tr></thead><tbody></tbody></table>
+      </div>
+    </div>
+    <div class="split">
+      <div class="card" style="padding:0">
+        <div style="padding:18px 22px 6px"><h2>Biggest bargains</h2>
+          <p class="note">Fees far below the model, &euro;10m+.</p></div>
+        <div class="scroll" style="max-height:340px"><table id="under"><thead><tr>
+          <th>Player</th><th>Yr</th><th>To</th><th class="num">Fee</th>
+          <th class="num">Model</th><th class="num">&times;</th></tr></thead><tbody></tbody></table></div>
+      </div>
+      <div class="card" style="padding:0">
+        <div style="padding:18px 22px 6px"><h2>Paid most above model</h2>
+          <p class="note">Fees far above the model, &euro;10m+.</p></div>
+        <div class="scroll" style="max-height:340px"><table id="over"><thead><tr>
+          <th>Player</th><th>Yr</th><th>To</th><th class="num">Fee</th>
+          <th class="num">Model</th><th class="num">&times;</th></tr></thead><tbody></tbody></table></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="caveat" id="valcaveat"></div>
+    </div>
+  </section>
+
+  <section class="view" id="v-model">
+    <div class="card">
+      <h2>Why two sources</h2>
+      <p class="note">Same filter, same leagues, both scraped from Transfermarkt. The newer
+        dataset holds a fraction of the older one's pre-2015 transfers, and the ones it does
+        hold sit systematically higher. Anchoring the base era there would have inflated the
+        base and understated every inflation number on this page.</p>
+      <div class="scroll" style="max-height:380px">
+        <table id="stbl"><thead><tr><th>Year</th>
+          <th class="num">n (ewenme)</th><th class="num">n (Transfermarkt)</th>
+          <th class="num">median ewenme</th><th class="num">median TM</th>
+          <th class="num">log gap</th></tr></thead><tbody></tbody></table>
+      </div>
+    </div>
+    <div class="card">
+      <h2>What the valuation model learned</h2>
+      <p class="note">Non-season, non-league terms from Model D. Percentages are the effect
+        on the fee, holding everything else constant.</p>
+      <table id="ctbl"><thead><tr><th>Term</th><th class="num">Coef</th><th class="num">SE</th>
+        <th class="num">t</th><th class="num">Effect</th><th>Reading</th></tr></thead><tbody></tbody></table>
+    </div>
+    <div class="card">
+      <h2>Cross-checks on the index</h2>
+      <p class="note">Two much cruder measures, for comparison.</p>
+      <div class="scroll" style="max-height:300px">
+        <table id="xtbl"><thead><tr><th>Year</th><th class="num">Regression</th>
+          <th class="num">Median fee</th><th class="num">Mean fee</th>
+          <th class="num">Spend &euro;m</th></tr></thead><tbody></tbody></table>
+      </div>
+    </div>
+  </section>
+
+
+  <section class="view" id="v-robust">
+    <div class="tiles" id="rtiles"></div>
+    <div class="card">
+      <h2>Is the market value contaminated by the fee it predicts?</h2>
+      <p class="note">Transfermarkt valuations are crowd-set and can drift toward rumoured
+        fees. If that were happening, the model would be partly predicting the fee from the
+        fee. Two signatures separate the possibilities: <strong>circularity</strong> is a
+        cliff — correlation collapses over the first ~60 days of lag and then flattens;
+        <strong>information decay</strong> is a smooth, decelerating slope with no kink.</p>
+      <div id="lagchart"></div>
+      <div class="legend"><span><span class="sw" style="background:#4ade80"></span>corr(log fee, log market value)</span></div>
+      <div class="caveat" id="lagverdict"></div>
+    </div>
+    <div class="card">
+      <h2>Contract expiry, inferred</h2>
+      <p class="note">Nobody publishes historical contract-expiry dates, so the model
+        infers them: contracts run four to five years, so how long a player has
+        <em>already</em> been at the club he is leaving proxies how much of his deal is
+        left. Computed from his own transfer history. Below: fee against a model that does
+        <strong>not</strong> know tenure, full sample, no fee floor.</p>
+      <div id="tenchart"></div>
+      <div class="caveat" id="tenverdict"></div>
+    </div>
+    <div class="split">
+      <div class="card">
+        <h2>What staleness costs</h2>
+        <p class="note">The valuation model refit on progressively older valuations.</p>
+        <table id="lagr2"><thead><tr><th>Valuation used</th><th class="num">n</th>
+          <th class="num">R²</th><th class="num">resid sd</th></tr></thead><tbody></tbody></table>
+        <div class="caveat">Even a year-old valuation leaves the model far above the
+          0.25 it manages with no valuation at all. The predictive power is real, not an
+          artefact of knowing the answer.</div>
+      </div>
+      <div class="card">
+        <h2>Does prior-season output add anything?</h2>
+        <p class="note">Minutes, goals and assists in the 365 days before the move,
+          from 1.9M appearance records.</p>
+        <table id="perftbl"><thead><tr><th>Valuation</th><th class="num">base R²</th>
+          <th class="num">+ output</th><th class="num">gain</th></tr></thead><tbody></tbody></table>
+        <div class="caveat">With a current valuation, performance adds nothing — minutes
+          played carries t = 0.5. With a six-month-old one it adds real signal (minutes
+          t = 13.0, goals per 90 t = 7.9). Performance statistics are a <em>substitute</em>
+          for a fresh valuation, not a complement: the Transfermarkt crowd has already
+          priced the football in. So the model keeps the valuation and leaves the
+          appearance data out.</div>
+      </div>
+    </div>
+  </section>
+
+</main>
+<script>
+const F=(n,d=1)=>n==null||isNaN(n)?"—":Number(n).toFixed(d);
+let D=null,MODE="headline";
+
+fetch("data.json").then(r=>r.json()).then(d=>{D=d;boot();})
+ .catch(()=>{document.getElementById("sub").textContent=
+   "could not load data.json — serve this folder (python3 -m http.server) rather than opening the file directly";});
+
+function boot(){
+  const m=D.meta;
+  document.getElementById("sub").textContent=
+    `${m.year_min}–${m.year_max} · index base ${m.base_era[0]}–${m.base_era[1]} = 100 · `+
+    `${m.n_adjusted.toLocaleString()} transfers normalised · ${m.n_valued.toLocaleString()} valued · €${m.fee_floor_eur_m}m floor`;
+
+  const live=D.index.filter(d=>!d.part), last=live[live.length-1];
+  const seg=D.segmented[D.segmented.length-1], top=D.transfers[0];
+  tiles("tiles",[
+    [`${F(last.i,0)}`,`price level ${last.y} (base = 100)`],
+    [`+${F(last.i-100,0)}%`,`elite premium over base era`],
+    [`${F(seg.r,0)}`,`non-elite leagues, ${seg.y}`],
+    [`€${F(top.adj,0)}m`,`${top.p} ${top.y}, in base-era money`]]);
+  tiles("vtiles",[
+    [`${F(m.val_r2,2)}`,`R² with market value`],
+    [`${F(m.val_r2_without_quality,2)}`,`R² without it`],
+    [`${F(m.val_resid_sd_log,2)}`,`residual sd (log)`],
+    [`${m.val_n.toLocaleString()}`,`transfers in the valuation model`]]);
+
+  document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
+    document.querySelectorAll("nav button").forEach(x=>x.classList.remove("on"));
+    b.classList.add("on");
+    document.querySelectorAll(".view").forEach(v=>v.classList.remove("on"));
+    document.getElementById("v-"+b.dataset.v).classList.add("on");});
+  document.querySelectorAll(".toggle button").forEach(b=>b.onclick=()=>{
+    document.querySelectorAll(".toggle button").forEach(x=>x.classList.remove("on"));
+    b.classList.add("on");MODE=b.dataset.m;draw();});
+
+  draw();
+  document.getElementById("q").addEventListener("input",e=>rows(e.target.value));
+  document.getElementById("vq").addEventListener("input",e=>vrows(e.target.value));
+  rows("");vrows("");extremes();tables();lagchart();tenchart();
+}
+
+function tiles(id,items){document.getElementById(id).innerHTML=items.map(
+  ([k,l])=>`<div class="tile"><div class="k">${k}</div><div class="l">${l}</div></div>`).join("");}
+
+function draw(){
+  const W=1100,H=380,P={t:18,r:26,b:34,l:46};
+  const idx=D.index, years=idx.map(d=>d.y);
+  const seam=D.meta.seam;
+  let series=[],band=null,caveat="";
+  if(MODE==="headline"){
+    series=[{name:`ewenme (≤${seam})`,color:"#4ade80",pts:idx.filter(d=>d.y<=seam).map(d=>[d.y,d.i])},
+            {name:`Transfermarkt (>${seam})`,color:"#60a5fa",pts:idx.filter(d=>d.y>=seam).map(d=>[d.y,d.i])}];
+    band=idx.map(d=>[d.y,d.lo,d.hi]);
+    const p=idx.find(d=>d.part);
+    caveat="Shaded band is the 95% interval on each season effect. The two sources are chain-linked so their 2017–2022 levels coincide."+
+      (p?` ${p.y} is a partial season (${p.n} elite transfers so far) and is drawn hollow — do not read it as a full year.`:"");
+  } else if(MODE==="segmented"){
+    series=[{name:"top-5 leagues",color:"#4ade80",pts:D.segmented.map(d=>[d.y,d.e])},
+            {name:"other leagues",color:"#60a5fa",pts:D.segmented.map(d=>[d.y,d.r])}];
+    caveat="ewenme sample only, so this view stops at 2022. Seasons before 2004 have fewer than 30 non-elite transfers and are not reliable at this split.";
+  } else {
+    series=[{name:"regression index",color:"#4ade80",pts:D.crosscheck.filter(d=>d.reg!=null).map(d=>[d.y,d.reg])},
+            {name:"median fee",color:"#60a5fa",pts:D.crosscheck.filter(d=>d.med!=null).map(d=>[d.y,d.med])},
+            {name:"mean fee",color:"#f0a35e",pts:D.crosscheck.filter(d=>d.mean!=null).map(d=>[d.y,d.mean])}];
+    caveat="Where the naive series run higher, the extra rise is composition — richer buyers, younger and more attacking targets — not price.";
+  }
+  const all=series.flatMap(s=>s.pts.map(p=>p[1])).concat(band?band.flatMap(b=>[b[1],b[2]]):[]);
+  const ymin=Math.min(...all)*0.92,ymax=Math.max(...all)*1.06;
+  const y0=years[0],y1=years[years.length-1];
+  const X=y=>P.l+(y-y0)/(y1-y0)*(W-P.l-P.r), Y=v=>P.t+(1-(v-ymin)/(ymax-ymin))*(H-P.t-P.b);
+  let g=`<svg viewBox="0 0 ${W} ${H}">`;
+  for(let i=0;i<=5;i++){const v=ymin+(ymax-ymin)*i/5,y=Y(v);
+    g+=`<line class="grid" x1="${P.l}" x2="${W-P.r}" y1="${y}" y2="${y}"/>`;
+    g+=`<text class="axis" x="${P.l-8}" y="${y+4}" text-anchor="end">${v.toFixed(0)}</text>`;}
+  g+=`<line class="grid" x1="${P.l}" x2="${W-P.r}" y1="${Y(100)}" y2="${Y(100)}" stroke="#3d4757" stroke-dasharray="4 4"/>`;
+  years.filter(y=>y%3===0).forEach(y=>g+=`<text class="axis" x="${X(y)}" y="${H-P.b+18}" text-anchor="middle">${y}</text>`);
+  if(band){const up=band.map(b=>`${X(b[0])},${Y(b[2])}`).join(" ");
+    const dn=band.slice().reverse().map(b=>`${X(b[0])},${Y(b[1])}`).join(" ");
+    g+=`<polygon points="${up} ${dn}" fill="#4ade80" opacity=".10"/>`;}
+  if(2017>=y0&&2017<=y1){
+    g+=`<line x1="${X(2017)}" x2="${X(2017)}" y1="${P.t}" y2="${H-P.b}" stroke="#f0a35e" stroke-width="1" stroke-dasharray="3 4" opacity=".8"/>`;
+    g+=`<text class="axis" x="${X(2017)+6}" y="${P.t+12}" fill="#f0a35e">Neymar, Aug 2017</text>`;}
+  if(MODE==="headline"){
+    g+=`<line x1="${X(seam)}" x2="${X(seam)}" y1="${P.t}" y2="${H-P.b}" stroke="#60a5fa" stroke-width="1" stroke-dasharray="2 5" opacity=".55"/>`;
+    g+=`<text class="axis" x="${X(seam)+6}" y="${H-P.b-6}" fill="#60a5fa">source seam</text>`;}
+  series.forEach(s=>{
+    g+=`<polyline fill="none" stroke="${s.color}" stroke-width="2.2" stroke-linejoin="round"
+       points="${s.pts.map(p=>`${X(p[0])},${Y(p[1])}`).join(" ")}"/>`;
+    s.pts.forEach(p=>{const part=MODE==="headline"&&(D.index.find(d=>d.y===p[0])||{}).part;
+      g+=`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="${part?4:2.6}" fill="${part?"var(--bg)":s.color}"
+          stroke="${s.color}" stroke-width="${part?2:0}"><title>${p[0]}: ${F(p[1])}${part?" (partial season)":""}</title></circle>`;});});
+  g+=`</svg>`;
+  document.getElementById("chart").innerHTML=g;
+  document.getElementById("legend").innerHTML=series.map(
+    s=>`<span><span class="sw" style="background:${s.color}"></span>${s.name}</span>`).join("");
+  document.getElementById("caveat").textContent=caveat;
+}
+
+function match(o,q,keys){return keys.some(k=>(o[k]||"").toLowerCase().includes(q));}
+
+function rows(q){
+  q=q.trim().toLowerCase();
+  const L=(q?D.transfers.filter(t=>match(t,q,["p","to","fr"])):D.transfers).slice(0,300);
+  document.querySelector("#tbl tbody").innerHTML=L.map(t=>{
+    const prem=D.index.find(d=>d.y===t.y);
+    return `<tr><td>${t.p}</td><td>${t.y}</td><td>${t.to}</td>
+      <td class="num">${F(t.a,0)}</td><td class="num">${F(t.f)}</td>
+      <td class="num"><strong>${F(t.adj)}</strong></td>
+      <td class="num dim2">${prem?(prem.i>=100?"+":"")+F(prem.i-100,0)+"%":"—"}</td></tr>`;}).join("")
+    ||`<tr><td colspan="7" style="color:var(--dim);padding:18px">no matches</td></tr>`;
+}
+
+function vrows(q){
+  q=q.trim().toLowerCase();
+  const L=(q?D.valuations.filter(t=>match(t,q,["p","to","fr"])):D.valuations).slice(0,300);
+  document.querySelector("#vtbl tbody").innerHTML=L.map(t=>`<tr>
+    <td>${t.p}</td><td>${t.y}</td><td>${t.to}</td>
+    <td class="num">${F(t.f)}</td><td class="num dim2">${F(t.mv)}</td>
+    <td class="num">${F(t.pred)}</td>
+    <td class="num ${t.vs>=1.6?"down":t.vs<=0.65?"up":"dim2"}">${F(t.vs,2)}×</td></tr>`).join("")
+    ||`<tr><td colspan="7" style="color:var(--dim);padding:18px">no matches</td></tr>`;
+}
+
+function extremes(){
+  const s=D.residuals.slice().sort((a,b)=>a.vs-b.vs);
+  const row=r=>`<tr><td>${r.p}</td><td>${r.y}</td><td>${r.to}</td>
+    <td class="num">${F(r.f)}</td><td class="num">${F(r.pred)}</td>
+    <td class="num">${F(r.vs,2)}×</td></tr>`;
+  document.querySelector("#under tbody").innerHTML=s.slice(0,25).map(row).join("");
+  document.querySelector("#over tbody").innerHTML=s.slice(-25).reverse().map(row).join("");
+  document.getElementById("valcaveat").innerHTML=
+    "The two lists fail in opposite, informative ways. <strong>Bargains</strong> are dominated by "+
+    "players in the last year of a contract — Alexander-Arnold at €10m against a €75m valuation is "+
+    "the Bosman discount, and the model cannot see contract length, so it lands in the residual. "+
+    "<strong>Overpays</strong> are dominated by cases where the Transfermarkt valuation lags reality: "+
+    "teenagers whose value has not caught up, and Saudi Pro League signings of domestic players. "+
+    "Neither list is a verdict on the player; both are a map of what the model still cannot see.";
+}
+
+function tenchart(){
+  const T=D.tenure; if(!T||!T.length) return;
+  const W=1080,H=250,M={t:22,r:24,b:44,l:52};
+  const vals=T.map(d=>d.pct), lo=Math.min(...vals,0)*1.25, hi=Math.max(...vals,0)*1.25;
+  const bw=(W-M.l-M.r)/T.length;
+  const Y=v=>M.t+(1-(v-lo)/(hi-lo))*(H-M.t-M.b);
+  let g=`<svg viewBox="0 0 ${W} ${H}">`;
+  g+=`<line class="grid" x1="${M.l}" x2="${W-M.r}" y1="${Y(0)}" y2="${Y(0)}" stroke="#3d4757"/>`;
+  T.forEach((d,i)=>{
+    const x=M.l+i*bw+bw*0.2, w=bw*0.6, y=Y(Math.max(d.pct,0)), h=Math.abs(Y(d.pct)-Y(0));
+    g+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3"
+        fill="${d.pct>=0?"#4ade80":"#f0a35e"}" opacity=".85"><title>${d.b}: ${F(d.pct,1)}% (n=${d.n})</title></rect>`;
+    g+=`<text class="axis" x="${x+w/2}" y="${d.pct>=0?y-6:y+h+14}" text-anchor="middle"
+        fill="${d.pct>=0?"#4ade80":"#f0a35e"}">${d.pct>0?"+":""}${F(d.pct,1)}%</text>`;
+    g+=`<text class="axis" x="${x+w/2}" y="${H-M.b+18}" text-anchor="middle">${d.b}</text>`;
+    g+=`<text class="axis" x="${x+w/2}" y="${H-M.b+32}" text-anchor="middle" opacity=".6">n=${d.n}</text>`;});
+  g+=`<text class="axis" x="${(M.l+W-M.r)/2}" y="${H-4}" text-anchor="middle">years already served at the selling club</text>`;
+  g+=`</svg>`;
+  document.getElementById("tenchart").innerHTML=g;
+  const first=T[0].pct, last=T[T.length-1].pct;
+  document.getElementById("tenverdict").innerHTML=
+    `A player two years into a deal sells at <strong>${first>0?"+":""}${F(first,1)}%</strong> `+
+    `over the model; one five years in sells at <strong>${F(last,1)}%</strong> — a `+
+    `<strong>${F(first-last,0)} point</strong> swing, monotonic, with the sign predicted in `+
+    `advance by the Bosman mechanism rather than found by fishing. Added to the model it is `+
+    `worth <strong>−4.4% per additional year</strong> (t = −7.7). It explains Alexander-Arnold `+
+    `(8.9 years at Liverpool) and Guéhi (4.5 at Palace) — and correctly fails to explain `+
+    `Haaland, whose €60m was a release clause at 2.5 years, not a contract running down.`;
+}
+
+function lagchart(){
+  const P=D.lag_profile, W=1080,H=300,M={t:18,r:24,b:34,l:46};
+  const xs=P.map(d=>d.lag), ys=P.map(d=>d.r);
+  const x0=0,x1=Math.max(...xs), ymin=Math.min(...ys)*0.94, ymax=Math.max(...ys)*1.03;
+  const X=v=>M.l+(v-x0)/(x1-x0)*(W-M.l-M.r), Y=v=>M.t+(1-(v-ymin)/(ymax-ymin))*(H-M.t-M.b);
+  let g=`<svg viewBox="0 0 ${W} ${H}">`;
+  for(let i=0;i<=4;i++){const v=ymin+(ymax-ymin)*i/4,y=Y(v);
+    g+=`<line class="grid" x1="${M.l}" x2="${W-M.r}" y1="${y}" y2="${y}"/>`;
+    g+=`<text class="axis" x="${M.l-8}" y="${y+4}" text-anchor="end">${v.toFixed(2)}</text>`;}
+  xs.forEach(v=>g+=`<text class="axis" x="${X(v)}" y="${H-M.b+18}" text-anchor="middle">${v}</text>`);
+  g+=`<text class="axis" x="${(M.l+W-M.r)/2}" y="${H-2}" text-anchor="middle">days of lag before the transfer</text>`;
+  g+=`<rect x="${X(0)}" y="${M.t}" width="${X(60)-X(0)}" height="${H-M.t-M.b}" fill="#f0a35e" opacity=".07"/>`;
+  g+=`<text class="axis" x="${X(62)}" y="${M.t+12}" fill="#f0a35e">first 60 days — a cliff would appear here</text>`;
+  g+=`<polyline fill="none" stroke="#4ade80" stroke-width="2.2"
+      points="${P.map(d=>`${X(d.lag)},${Y(d.r)}`).join(" ")}"/>`;
+  P.forEach(d=>g+=`<circle cx="${X(d.lag)}" cy="${Y(d.r)}" r="3" fill="#4ade80"><title>lag ${d.lag}d: r=${F(d.r,3)} (n=${d.n})</title></circle>`);
+  g+=`</svg>`;
+  document.getElementById("lagchart").innerHTML=g;
+
+  const e=P.filter(d=>d.lag>0&&d.lag<=60).map(d=>d.drop), l=P.filter(d=>d.lag>60&&d.lag<=365).map(d=>d.drop);
+  const av=a=>a.reduce((x,y)=>x+y,0)/a.length;
+  const ratio=av(e)/av(l);
+  document.getElementById("lagverdict").innerHTML=
+    `Decay per 30 days: <strong>${F(av(e),4)}</strong> over the first 60 days against `+
+    `<strong>${F(av(l),4)}</strong> from 60 to 365 — a ratio of <strong>${F(ratio,2)}</strong>. `+
+    `A rumour-driven revision would put that ratio in the high single digits; 1.5 is a smooth `+
+    `slope with no kink. Transfermarkt also updates valuations in batches rather than per transfer, `+
+    `so the "at transfer" figure is already a median <strong>${P[0].stale} days</strong> old. `+
+    `Verdict: the contamination is small, and the headline R² stands.`;
+
+  document.querySelector("#lagr2 tbody").innerHTML=D.lag_r2.map(r=>`<tr>
+    <td>${r.v}</td><td class="num dim2">${r.n.toLocaleString()}</td>
+    <td class="num"><strong>${F(r.r2,3)}</strong></td>
+    <td class="num dim2">${F(r.sd,3)}</td></tr>`).join("");
+  document.querySelector("#perftbl tbody").innerHTML=[
+    ["at transfer",0.7465,0.7468],["6 months stale",0.6581,0.6702]
+  ].map(([v,b,p])=>`<tr><td>${v}</td><td class="num">${F(b,4)}</td>
+    <td class="num">${F(p,4)}</td>
+    <td class="num ${p-b>0.005?"up":"dim2"}">+${F(p-b,4)}</td></tr>`).join("");
+
+  const m=D.meta;
+  document.getElementById("rtiles").innerHTML=[
+    [`${F(ratio,2)}×`,"early vs late decay (a cliff would be ≫1)"],
+    [`${P[0].stale}d`,"median age of the 'at transfer' valuation"],
+    [`${F(D.lag_r2.find(r=>r.v==="lag 365d").r2,2)}`,"R² on a year-old valuation"],
+    [`${F(m.val_r2_without_quality,2)}`,"R² with no valuation at all"],
+  ].map(([k,l])=>`<div class="tile"><div class="k">${k}</div><div class="l">${l}</div></div>`).join("");
+}
+
+const READING={
+  "age_c":"fee falls with age past the peak","age_c_sq":"the hump in age",
+  "pos[FWD]":"forwards cost a little more than defenders","pos[MID]":"midfielders a little less",
+  "pos[GK]":"keepers indistinguishable from defenders",
+  "from[elite]":"selling club in a top-5 league — small once quality is controlled",
+  "from[unknown]":"selling league not resolved",
+  "same_league":"domestic moves cost no more",
+  "tenure_c":"each extra year at the selling club — the contract running down",
+  "short_stint":"under a year: loan conversions and quick resales",
+  "no_tenure":"no prior move on record","winter":"no January discount once quality is controlled",
+  "z_mv":"1 sd up the season's value distribution ≈ doubles the fee",
+  "z_mv_sq":"and the premium accelerates at the very top",
+  "log_caps":"international caps add a little beyond value",
+  "intercept":"baseline: average-value 25yo defender, PL, summer"};
+
+function tables(){
+  document.querySelector("#stbl tbody").innerHTML=D.sources.filter(s=>s.y>=2008).map(s=>`<tr>
+    <td>${s.y}</td><td class="num">${s.ne||"—"}</td><td class="num">${s.nt||"—"}</td>
+    <td class="num dim2">${F(s.me)}</td><td class="num dim2">${F(s.mt)}</td>
+    <td class="num ${s.gap>0.1?"bad":"dim2"}">${s.gap==null?"—":(s.gap>0?"+":"")+F(s.gap,3)}</td></tr>`).join("");
+  document.querySelector("#ctbl tbody").innerHTML=D.coefficients
+    .filter(c=>c.m==="D"&&!c.t.startsWith("league")).map(c=>`<tr>
+      <td>${c.t}</td><td class="num">${F(c.c,4)}</td><td class="num">${F(c.se,4)}</td>
+      <td class="num">${F(c.tstat,1)}</td>
+      <td class="num ${c.pct==null?"":(c.pct>=0?"up":"down")}">${c.pct==null?"—":(c.pct>0?"+":"")+F(c.pct,1)+"%"}</td>
+      <td class="read">${READING[c.t]||""}</td></tr>`).join("");
+  document.querySelector("#xtbl tbody").innerHTML=D.crosscheck.map(x=>`<tr>
+    <td>${x.y}</td><td class="num"><strong>${F(x.reg,0)}</strong></td>
+    <td class="num dim2">${F(x.med,0)}</td><td class="num dim2">${F(x.mean,0)}</td>
+    <td class="num dim2">${F(x.spend,0)}</td></tr>`).join("");
+}
+</script>
+</body>
+</html>

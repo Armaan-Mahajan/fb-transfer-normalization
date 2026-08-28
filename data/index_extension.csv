@@ -1,0 +1,11 @@
+year,index,ci_low,ci_high,n,source,partial
+2017,143.66,143.66,143.66,336,transfermarkt,False
+2018,151.47,131.74,174.16,359,transfermarkt,False
+2019,172.7,150.77,197.82,404,transfermarkt,False
+2020,153.68,132.85,177.79,305,transfermarkt,False
+2021,139.99,120.96,162.0,301,transfermarkt,False
+2022,141.51,123.99,161.51,457,transfermarkt,False
+2023,150.17,132.09,170.71,536,transfermarkt,False
+2024,154.47,135.67,175.87,500,transfermarkt,False
+2025,167.02,147.2,189.5,574,transfermarkt,False
+2026,157.0,131.19,187.9,161,transfermarkt,True

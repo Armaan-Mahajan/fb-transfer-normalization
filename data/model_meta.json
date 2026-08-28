@@ -1,0 +1,25 @@
+{
+  "base_era": [
+    2010,
+    2016
+  ],
+  "overlap": [
+    2017,
+    2022
+  ],
+  "age_centre": 25.0,
+  "min_cell": 30,
+  "link_level": 150.5,
+  "index_n": 7976,
+  "index_r2": 0.1541,
+  "ext_n": 3933,
+  "ext_r2": 0.1249,
+  "val_n": 6798,
+  "val_r2": 0.7498,
+  "val_r2_without_quality": 0.2508,
+  "val_resid_sd_log": 0.4834,
+  "age_peak": 24.0,
+  "max_abs_index_shift": 19.44,
+  "mean_abs_index_shift": 4.49,
+  "max_corr_z_season": 3.54e-16
+}

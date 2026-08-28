@@ -1,0 +1,75 @@
+=== A — index (ewenme, top-5) ===
+n = 7,976   k = 37   R2 = 0.154   adj R2 = 0.150   resid sd (log) = 0.819
+term                            coef       se       t
+intercept                     1.4266   0.0770    18.5
+age_c                        -0.0149   0.0028    -5.4
+age_c_sq                     -0.0074   0.0006   -11.7
+pos[FWD]                      0.2591   0.0229    11.3
+pos[GK]                      -0.0655   0.0444    -1.5
+pos[MID]                      0.1731   0.0239     7.2
+winter                       -0.1382   0.0248    -5.6
+league[Bundesliga]           -0.5357   0.0299   -17.9
+league[La Liga]              -0.2934   0.0284   -10.3
+league[Ligue 1]              -0.5759   0.0298   -19.3
+league[Serie A]              -0.3713   0.0253   -14.7
+
+=== C — extension (Transfermarkt, top-5) ===
+n = 3,933   k = 20   R2 = 0.125   adj R2 = 0.121   resid sd (log) = 0.937
+term                            coef       se       t
+intercept                     2.4027   0.0618    38.9
+age_c                        -0.0219   0.0046    -4.8
+age_c_sq                     -0.0049   0.0010    -4.9
+pos[FWD]                      0.2327   0.0372     6.3
+pos[GK]                      -0.1444   0.0665    -2.2
+pos[MID]                      0.1342   0.0390     3.4
+winter                       -0.1859   0.0413    -4.5
+league[bundesliga]           -0.6736   0.0470   -14.3
+league[laliga]               -0.6658   0.0494   -13.5
+league[ligue-1]              -0.7381   0.0456   -16.2
+league[serie-a]              -0.6369   0.0414   -15.4
+
+=== D — valuation (Transfermarkt, with market value) ===
+n = 6,798   k = 51   R2 = 0.750   adj R2 = 0.748   resid sd (log) = 0.483
+term                            coef       se       t
+intercept                     1.8942   0.0300    63.1
+age_c                        -0.0481   0.0020   -23.7
+age_c_sq                      0.0022   0.0004     5.2
+pos[FWD]                      0.0543   0.0148     3.7
+pos[GK]                       0.0325   0.0292     1.1
+pos[MID]                     -0.0296   0.0156    -1.9
+winter                       -0.0001   0.0153    -0.0
+league[allsvenskan]          -0.7418   0.1472    -5.0
+league[bundesliga]           -0.3810   0.0238   -16.0
+league[campeonato-brasileiro-serie-a]   -0.3159   0.0338    -9.3
+league[chance-liga]          -0.5468   0.0672    -8.1
+league[eliteserien]          -0.4995   0.1156    -4.3
+league[eredivisie]           -0.4162   0.0393   -10.6
+league[j1-league]            -0.5020   0.0972    -5.2
+league[jupiler-pro-league]   -0.5094   0.0337   -15.1
+league[k-league-1]           -0.5427   0.3431    -1.6
+league[laliga]               -0.3233   0.0256   -12.6
+league[liga-mx-clausura]     -0.2284   0.0366    -6.2
+league[liga-portugal]        -0.2106   0.0361    -5.8
+league[ligue-1]              -0.2576   0.0239   -10.8
+league[major-league-soccer]   -0.3928   0.0370   -10.6
+league[pko-bp-ekstraklasa]   -0.6902   0.1159    -6.0
+league[premier-liga]         -0.3110   0.0337    -9.2
+league[saudi-pro-league]      0.0905   0.0390     2.3
+league[scottish-premiership]   -0.3243   0.0582    -5.6
+league[serie-a]              -0.2117   0.0218    -9.7
+league[super-league]         -0.6204   0.0634    -9.8
+league[super-league-1]       -0.5421   0.0540   -10.0
+league[super-lig]            -0.4759   0.0367   -13.0
+league[super-liga-srbije]    -0.5327   0.1072    -5.0
+league[superliga]            -0.5373   0.0539   -10.0
+league[supersport-hnl]       -0.5833   0.1047    -5.6
+league[torneo-apertura]      -0.4844   0.0417   -11.6
+from[elite]                   0.0467   0.0151     3.1
+from[unknown]                -0.0554   0.0226    -2.5
+same_league                   0.0074   0.0140     0.5
+tenure_c                     -0.0444   0.0058    -7.7
+short_stint                  -0.0361   0.0130    -2.8
+no_tenure                     0.3082   0.1126     2.7
+z_mv                          0.7247   0.0075    96.5
+z_mv_sq                       0.1680   0.0043    39.2
+log_caps                      0.0192   0.0045     4.3
