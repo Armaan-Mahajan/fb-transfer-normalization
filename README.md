@@ -159,10 +159,11 @@ Transfermarkt ones (2017–2026, 27 leagues, all with a market value). Filters, 
 buy-side rows only → drop loans, loan-ends, frees and unknowns → positive fee → ≥ €1.5m →
 plausible age → positions collapsed to GK/DEF/MID/FWD.
 
-## Next
+Third-party datasets are not covered by this license and remain subject to their respective licenses. See the Data section for sources and licensing information.
+
+## Potential Improvements
 
 - Refit B on Transfermarkt so the elite-vs-rest split reaches 2026 instead of stopping in 2022.
 - Split the elite tier — is the divergence Premier League money specifically, or all five?
 - Model the Saudi effect properly: level shift from 2023, or a different price function?
 - Real contract dates, to replace the tenure proxy. Would need scraping historical Transfermarkt profile snapshots; nothing public has them.
-
